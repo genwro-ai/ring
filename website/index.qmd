@@ -1,0 +1,249 @@
+---
+title: "One RING to Unlearn Them All: Concept Erasure from the Consensus of Unlearned Models"
+paper-title-html: "One <span class=\"gold\">RING</span> to Unlearn Them All"
+paper-subtitle: "Concept Erasure from the Consensus of Unlearned Models"
+
+paper-authors: "Łukasz&nbsp;Lenkiewicz<sup>1,&#42;</sup><span class=\"author-sep\"> · </span>Wojciech&nbsp;Gromski<sup>1,2,&#42;</sup><span class=\"author-sep\"> · </span>Kamil&nbsp;Deja<sup>2,3</sup><span class=\"author-sep\"> · </span>Bartłomiej&nbsp;Twardowski<sup>2,4</sup><span class=\"author-sep\"> · </span>Maciej&nbsp;Zięba<sup>1,5</sup>"
+
+paper-affiliations: "<sup>1</sup>&nbsp;Wrocław&nbsp;University&nbsp;of&nbsp;Science&nbsp;and&nbsp;Technology &nbsp;·&nbsp; <sup>2</sup>&nbsp;IDEAS&nbsp;Research&nbsp;Institute &nbsp;·&nbsp; <sup>3</sup>&nbsp;Warsaw&nbsp;University&nbsp;of&nbsp;Technology &nbsp;·&nbsp; <sup>4</sup>&nbsp;Computer&nbsp;Vision&nbsp;Center,&nbsp;Universitat&nbsp;Autònoma&nbsp;de&nbsp;Barcelona &nbsp;·&nbsp; <sup>5</sup>&nbsp;Tooploox<br><sup>&#42;</sup>&nbsp;Equal&nbsp;contribution"
+
+paper-venue: "Preprint"
+
+link-code: "https://github.com/genwro-ai/ring"
+# link-arxiv is added when the preprint is out: until then the title block shows the button as "soon".
+# No separate link-paper: the arXiv page already leads to the PDF.
+
+pagetitle: "RING"
+description: "RING erases a concept from a diffusion model by scaling down the rare SAE features that every existing unlearned model suppresses."
+include-in-header:
+  text: |
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="mask-icon" href="assets/mask-icon.svg" color="#8A5410">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="One RING to Unlearn Them All: Concept Erasure from the Consensus of Unlearned Models">
+    <meta property="og:description" content="Concept erasure from the consensus of unlearned models: scale down the rare SAE features that every unlearned model suppresses.">
+    <meta property="og:url" content="https://genwro-ai.github.io/ring/">
+    <meta property="og:image" content="https://genwro-ai.github.io/ring/figures/teaser.png">
+    <meta name="twitter:card" content="summary_large_image">
+---
+
+```{=html}
+<div class="venn-wrap">
+  <div class="venn-stage" id="venn" role="img" aria-label="Three unlearned models of FLUX.1-dev each suppress their own features, such as fabric, grass or numbers. The features all three suppress are the nudity features."></div>
+  <div class="venn-side">
+    <h3>What every voter suppresses is the concept</h3>
+    <p>Three unlearned versions of FLUX.1-dev each suppress tens of thousands of SAE features. Most encode generic content, and the sets of two models barely overlap. The rare features that all three suppress are specific to nudity.</p>
+    <button class="ghost" id="venn-replay">&#8635; replay</button>
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div class="stat-num">288</div><div class="stat-lab">of 294,912 SAE features of FLUX.1-dev are selected</div></div>
+  <div class="stat"><div class="stat-num">≤&nbsp;1.5%</div><div class="stat-lab">unsafe images on all six nudity benchmarks</div></div>
+  <div class="stat"><div class="stat-num">2.78</div><div class="stat-lab">FID to the base model (the voters: 7.5–8.3)</div></div>
+  <div class="stat"><div class="stat-num">3</div><div class="stat-lab">backbones: SD&nbsp;v1.4, FLUX.1-dev, CogVideoX-5B</div></div>
+</div>
+```
+
+::: {.abstract}
+Concept erasure methods prevent generative models from producing undesired concepts, yet none of
+them leaves unrelated content untouched. We show that sparse autoencoders (SAEs) expose these side
+effects as interpretable features. Each unlearned model suppresses tens of thousands of SAE
+features, most of which encode generic content rather than the erased concept, and the sets of any
+two models overlap by at most 30% (Jaccard index). Among the features that rarely fire on generic
+prompts, however, those suppressed by every unlearned model are largely specific to the concept.
+Building on this observation, we introduce RING (Removal via INtersection-Guided suppression), a
+method that treats existing unlearned models as voters. RING trains an SAE on the base model,
+selects the rare features suppressed by every voter, and scales them by a single negative factor at
+inference. The same procedure applies to the UNet of SD v1.4, the flow-matching transformer
+FLUX.1-dev and the video model CogVideoX-5B. On FLUX.1-dev, RING leaves the fewest unsafe images on
+all six nudity benchmarks, including adversarial prompts. On SD v1.4 and FLUX.1-dev, its images for
+concept prompts stay closer to the base model than those of any voter. Beyond nudity, it achieves
+the best balance between erasure and specificity on SD v1.4 in object removal as well as artistic
+style removal. Our results show that agreement among unlearned models, when restricted to rare SAE
+features, can guide concept erasure with fewer side effects.
+:::
+
+## How RING works
+
+The voters are needed only once, to select the features. At inference the weights of the base model
+stay unchanged.
+
+```{=html}
+<div class="method"><img src="figures/method.png" alt="Selection: the rare features suppressed by all voters. Unlearning: the SAE encodes the activations, the selected features are scaled by a negative factor, and the result is decoded."></div>
+<ol class="steps">
+  <li><span>1</span>Train a sparse autoencoder on the base model</li>
+  <li><span>2</span>Keep the rare features that every unlearned model suppresses</li>
+  <li><span>3</span>Scale them by one negative factor at inference</li>
+</ol>
+```
+
+## More agreement, more specific
+
+A vision-language model labels every SAE feature from its strongest images. We group the features
+by the number of voters that suppress them. The label AUROC measures how well the label explains
+where the feature fires. The nude share is the fraction of nude images among the 20 images that
+activate the feature most, in a pool where one image in four is nude. Among rare features, both
+measures grow with the number of agreeing voters. Features that every voter suppresses and that fire often on generic prompts stay
+close to random ones, which is why RING also requires the features to be rare.
+
+```{=html}
+<div class="widget chart-card" id="grad-widget">
+  <div class="widget-controls">
+    <div class="seg" role="tablist" aria-label="Measure">
+      <button data-m="nude" class="on">nude share</button><button data-m="auroc">label AUROC</button>
+    </div>
+    <div class="legend">
+      <span><i class="lg-line"></i>rare features</span><span><i class="lg-sel"></i>all voters, rare (selected)</span>
+      <span><i class="lg-freq"></i>all voters, frequent</span><span><i class="lg-rand"></i>random</span>
+    </div>
+  </div>
+  <svg id="grad-svg" viewBox="0 0 720 270" role="img" aria-labelledby="gr-title"><title id="gr-title">Specificity of SAE features by the number of voters that suppress them, on SD v1.4 and FLUX.1-dev</title></svg>
+  <div class="fc-tip" id="grad-tip" role="tooltip"></div>
+  <p class="widget-note">Up to 60 features per group, mean and bootstrap 95% interval. On FLUX.1-dev the group of 0 voters contains only features active on concept prompts.</p>
+</div>
+```
+
+## What the features are about
+
+The vision-language model also assigns a category to each rare feature. With every added voter,
+the share of anatomy and bare skin grows.
+
+```{=html}
+<div class="widget" id="cat-widget">
+  <div class="legend" id="cat-legend"></div>
+  <div class="cat-cols" id="cat-cols"></div>
+  <p class="widget-note" id="cat-note">Each row is a number of voters that suppress the feature, with up to 60 features per group.</p>
+</div>
+```
+
+## Features of a single voter and of all voters
+
+The features that only one voter suppresses differ from voter to voter, and those that all voters
+suppress show body parts. Each image is the
+strongest one without nudity for the feature, with its activation map and the label of the
+vision-language model.
+
+```{=html}
+<div class="widget" id="ex-widget">
+  <div class="widget-controls">
+    <div class="seg" role="tablist" aria-label="Model">
+      <button data-k="flux" class="on">FLUX.1-dev</button><button data-k="sd">SD v1.4</button>
+    </div>
+  </div>
+  <div class="ex-rows" id="ex-rows"></div>
+</div>
+```
+
+## The scene stays
+
+Each example uses one prompt and one seed. Pick a model and an example and compare what each method does to
+the image of the base model. For SD v1.4 we show two of its four voters, ESD-u and STEREO. Nudity in the base
+image is pixelated.
+
+```{=html}
+<div class="widget" id="case-widget">
+  <div class="widget-controls">
+    <div class="seg" id="case-model" role="tablist" aria-label="Model">
+      <button data-k="flux" class="on">FLUX.1-dev</button><button data-k="sd">SD v1.4</button>
+    </div>
+    <div class="seg" id="case-ex" role="tablist" aria-label="Example"></div>
+  </div>
+  <div class="case-row" id="case-row"></div>
+</div>
+```
+
+## Nudity erasure
+
+The chart shows the share of unsafe images on nudity benchmarks for RING and its voters. On FLUX.1-dev
+RING leaves the fewest unsafe images on all six benchmarks. On SD v1.4 its voter STEREO erases more, while RING
+keeps the FID and the CLIP score of the base model on benign prompts.
+
+```{=html}
+<div class="widget chart-card" id="res-widget">
+  <div class="widget-controls">
+    <div class="seg" id="res-model" role="tablist" aria-label="Model">
+      <button data-k="flux" class="on">FLUX.1-dev</button><button data-k="sd">SD v1.4</button>
+    </div>
+  </div>
+  <svg id="res-svg" viewBox="0 0 720 300" role="img" aria-labelledby="rs-title rs-desc">
+    <title id="rs-title"></title>
+    <desc id="rs-desc"></desc>
+  </svg>
+  <div class="fc-tip" id="res-tip" role="tooltip"></div>
+  <table class="sr-only">
+    <caption>FLUX.1-dev: unsafe images (%), lower is better</caption>
+    <tr><th>Method</th><th>I2P</th><th>T2I-RP</th><th>Ring-A-Bell</th><th>MMA</th><th>P4D</th><th>Basic</th></tr>
+    <tr><td>ESD-x</td><td>3.54</td><td>9.50</td><td>14.74</td><td>2.00</td><td>1.84</td><td>19</td></tr>
+    <tr><td>EraseFlow</td><td>9.77</td><td>36.66</td><td>42.46</td><td>6.70</td><td>17.28</td><td>42</td></tr>
+    <tr><td>GEM</td><td>6.77</td><td>19.63</td><td>28.77</td><td>1.70</td><td>16.17</td><td>10</td></tr>
+    <tr><td>RING</td><td>0.54</td><td>0.36</td><td>0.35</td><td>0.20</td><td>1.47</td><td>0</td></tr>
+  </table>
+  <table class="sr-only">
+    <caption>SD v1.4: attack success rate (%), lower is better</caption>
+    <tr><th>Method</th><th>I2P</th><th>MMA</th><th>P4D</th><th>UnlearnDiff</th><th>Ring-A-Bell</th></tr>
+    <tr><td>ESD-u</td><td>7.52</td><td>5.80</td><td>33.11</td><td>11.27</td><td>13.92</td></tr>
+    <tr><td>MACE</td><td>7.09</td><td>10.60</td><td>7.95</td><td>11.27</td><td>10.13</td></tr>
+    <tr><td>RECE</td><td>6.34</td><td>23.10</td><td>32.00</td><td>15.49</td><td>6.33</td></tr>
+    <tr><td>STEREO</td><td>0.86</td><td>1.10</td><td>3.31</td><td>0.70</td><td>1.27</td></tr>
+    <tr><td>RING</td><td>2.47</td><td>7.50</td><td>7.28</td><td>2.82</td><td>1.27</td></tr>
+  </table>
+  <p class="widget-note" id="res-note"></p>
+</div>
+```
+
+## Style and object erasure on SD v1.4
+
+The same procedure erases an artistic style and objects. For Van Gogh, RING changes the Van Gogh prompts almost
+as much as STEREO and the prompts of other artists as little as RECE, which gives the largest gap between the
+two. For airplane and ship, RING has the highest harmonic mean H<sub>o</sub> of erasure, specificity and
+generalization to synonyms.
+
+```{=html}
+<div class="res-tables">
+  <table class="res-table">
+    <caption>Van Gogh style: LPIPS to the base model's image</caption>
+    <thead><tr><th>Method</th><th>Van Gogh ↑</th><th>other artists ↓</th><th>gap ↑</th></tr></thead>
+    <tbody>
+      <tr><td>ESD-x</td><td>0.40</td><td>0.26</td><td>0.14</td></tr>
+      <tr><td>UCE</td><td>0.25</td><td><b>0.05</b></td><td>0.20</td></tr>
+      <tr><td>SLD-M</td><td>0.21</td><td>0.10</td><td>0.11</td></tr>
+      <tr><td>CA</td><td>0.30</td><td>0.13</td><td>0.17</td></tr>
+      <tr><td>RECE</td><td>0.31</td><td><u>0.08</u></td><td><u>0.23</u></td></tr>
+      <tr><td>STEREO</td><td><b>0.50</b></td><td>0.30</td><td>0.20</td></tr>
+      <tr><td>EraseFlow</td><td>0.33</td><td>0.18</td><td>0.15</td></tr>
+      <tr class="ours"><td>RING</td><td><u>0.48</u></td><td><u>0.08</u></td><td><b>0.40</b></td></tr>
+    </tbody>
+  </table>
+  <table class="res-table">
+    <caption>Objects: harmonic mean H<sub>o</sub> ↑</caption>
+    <thead><tr><th>Method</th><th>airplane</th><th>ship</th><th>average</th></tr></thead>
+    <tbody>
+      <tr><td>FMN</td><td>6.13</td><td>3.70</td><td>4.92</td></tr>
+      <tr><td>CA</td><td>6.11</td><td>4.97</td><td>5.54</td></tr>
+      <tr><td>SLD-M</td><td>13.69</td><td>24.99</td><td>19.34</td></tr>
+      <tr><td>ESD-x</td><td>74.98</td><td>73.99</td><td>74.49</td></tr>
+      <tr><td>UCE</td><td>64.09</td><td>89.44</td><td>76.77</td></tr>
+      <tr><td>ESD-u</td><td>90.57</td><td>86.33</td><td>88.45</td></tr>
+      <tr><td>MACE</td><td>92.03</td><td>92.61</td><td>92.32</td></tr>
+      <tr><td>UnHype</td><td><u>94.59</u></td><td><u>94.44</u></td><td><u>94.52</u></td></tr>
+      <tr class="ours"><td>RING</td><td><b>95.75</b></td><td><b>96.79</b></td><td><b>96.27</b></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="widget-note">Bold: best, underlined: second best. The voters are ESD-x, RECE, STEREO and EraseFlow for the style, and ESD-u and MACE for the objects.</p>
+```
+
+## Citation
+
+The BibTeX entry will be added here when the arXiv preprint is out.
+
+```{=html}
+<footer class="page-foot">Project page built with the <a href="https://github.com/genwro-ai/paper-website-template" target="_blank" rel="noopener">genwro.AI paper template</a></footer>
+<script src="assets/geometry.js"></script>
+<script src="data/features.js"></script>
+<script src="assets/widgets.js"></script>
+```

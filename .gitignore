@@ -1,0 +1,8 @@
+__pycache__/
+*.pt
+*.safetensors
+.venv/
+outputs/
+website/_site/
+website/.quarto/
+.DS_Store

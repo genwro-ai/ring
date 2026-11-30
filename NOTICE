@@ -1,0 +1,11 @@
+One RING to Unlearn Them All
+Copyright 2026 Łukasz Lenkiewicz, Wojciech Gromski, Kamil Deja, Bartłomiej Twardowski, Maciej Zięba
+
+This product includes software developed for SAeUron (https://github.com/cywinski/SAeUron,
+Apache License 2.0): ring/sae and ring/hooked_model are derived from it and were modified.
+
+ring/sae/kernels.py is copied from OpenAI's sparse_autoencoder
+(https://github.com/openai/sparse_autoencoder, MIT License).
+
+ring/hooked_model/scheduler.py is adapted from the DDIM scheduler of Hugging Face diffusers
+(https://github.com/huggingface/diffusers, Apache License 2.0).
