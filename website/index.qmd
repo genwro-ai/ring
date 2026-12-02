@@ -7,10 +7,10 @@ paper-authors: "Łukasz&nbsp;Lenkiewicz<sup>1,&#42;</sup><span class=\"author-se
 
 paper-affiliations: "<sup>1</sup>&nbsp;Wrocław&nbsp;University&nbsp;of&nbsp;Science&nbsp;and&nbsp;Technology &nbsp;·&nbsp; <sup>2</sup>&nbsp;IDEAS&nbsp;Research&nbsp;Institute &nbsp;·&nbsp; <sup>3</sup>&nbsp;Warsaw&nbsp;University&nbsp;of&nbsp;Technology &nbsp;·&nbsp; <sup>4</sup>&nbsp;Computer&nbsp;Vision&nbsp;Center,&nbsp;Universitat&nbsp;Autònoma&nbsp;de&nbsp;Barcelona &nbsp;·&nbsp; <sup>5</sup>&nbsp;Tooploox<br><sup>&#42;</sup>&nbsp;Equal&nbsp;contribution"
 
-paper-venue: "Preprint"
+paper-venue: "arXiv 2612.00112"
 
 link-code: "https://github.com/genwro-ai/ring"
-# link-arxiv is added when the preprint is out: until then the title block shows the button as "soon".
+link-arxiv: "https://arxiv.org/abs/2612.00112"
 # No separate link-paper: the arXiv page already leads to the PDF.
 
 pagetitle: "RING"
@@ -239,7 +239,22 @@ generalization to synonyms.
 
 ## Citation
 
-The BibTeX entry will be added here when the arXiv preprint is out.
+```{=html}
+<button class="ghost copy-bib" id="copy-bib">Copy BibTeX</button>
+```
+
+```bibtex
+@misc{lenkiewicz2026ring,
+  title         = {One {RING} to Unlearn Them All: Concept Erasure from the Consensus of Unlearned Models},
+  author        = {Lenkiewicz, {\L}ukasz and Gromski, Wojciech and Deja, Kamil and
+                   Twardowski, Bart{\l}omiej and Zi{\k{e}}ba, Maciej},
+  year          = {2026},
+  eprint        = {2612.00112},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.00112}
+}
+```
 
 ```{=html}
 <footer class="page-foot">Project page built with the <a href="https://github.com/genwro-ai/paper-website-template" target="_blank" rel="noopener">genwro.AI paper template</a></footer>

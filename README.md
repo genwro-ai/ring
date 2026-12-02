@@ -9,7 +9,7 @@
 <sup>\*</sup>Equal contribution
 
 [![Project page](https://img.shields.io/badge/Project-page-8A5410)](https://genwro-ai.github.io/ring)
-[![arXiv](https://img.shields.io/badge/arXiv-soon-b31b1b)](#citation)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.00112-b31b1b)](https://arxiv.org/abs/2612.00112)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-lightgrey)](LICENSE)
 
 </div>
@@ -162,7 +162,18 @@ uv run ring-build-prompts --out_dir data/gem
 
 ## Citation
 
-The BibTeX entry will be added here when the arXiv preprint is out.
+```bibtex
+@misc{lenkiewicz2026ring,
+  title         = {One {RING} to Unlearn Them All: Concept Erasure from the Consensus of Unlearned Models},
+  author        = {Lenkiewicz, {\L}ukasz and Gromski, Wojciech and Deja, Kamil and
+                   Twardowski, Bart{\l}omiej and Zi{\k{e}}ba, Maciej},
+  year          = {2026},
+  eprint        = {2612.00112},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.00112}
+}
+```
 
 ## Project page
 
